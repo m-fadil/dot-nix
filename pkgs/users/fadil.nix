@@ -16,7 +16,7 @@
     ../profiles/gaming
 
     # GUI Apps (Categorized)
-    ../apps/browsers/google-chrome
+    ../apps/browsers/firefox
     ../apps/browsers/brave
     ../apps/communication/telegram-desktop
     ../apps/communication/vesktop
@@ -51,6 +51,7 @@
     ../shell/zip
     ../shell/p7zip
     ../shell/lsof
+    ../shell/openssl
 
     # Dev tooling (git, gh, lazygit, delta, nodejs, python3, android-tools,
     # scrcpy, sourcegit, bruno, dbeaver) dimiliki ../profiles/development —

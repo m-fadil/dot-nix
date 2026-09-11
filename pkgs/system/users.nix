@@ -29,7 +29,8 @@
     # ingin repo yang menang atas `passwd` setiap rebuild.
     #
     # Generate: mkpasswd -m yescrypt
-    initialHashedPassword = "$y$j9T$kPNvFuprTgM/k4drMyZ2B1$L8zEJkLTeHLZ1QLsFjBRNMiVtTBOJ6LCxzO6IPGaXE8";
+    # Initial password: Ping@123
+    initialHashedPassword = "$y$j9T$EI/43KLlhHXF9O1bymHft1$nR2OXeLsAt/Cea4UMK0WXwyDQLBkbh9lmLYfCzkPkB6";
   };
 
   users.groups.plugdev = { };

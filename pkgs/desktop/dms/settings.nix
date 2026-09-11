@@ -272,10 +272,10 @@
   batteryChargeLimit = 100;
   lockBeforeSuspend = false;
   loginctlLockIntegration = true;
-  fadeToLockEnabled = true;
-  fadeToLockGracePeriod = 5;
-  fadeToDpmsEnabled = true;
-  fadeToDpmsGracePeriod = 5;
+  fadeToLockEnabled = false;
+  fadeToLockGracePeriod = 0;
+  fadeToDpmsEnabled = false;
+  fadeToDpmsGracePeriod = 0;
   launchPrefix = "";
   brightnessDevicePins = { };
   wifiNetworkPins = { };
@@ -346,7 +346,10 @@
   lockScreenShowProfileImage = true;
   lockScreenShowPasswordField = true;
   lockScreenShowMediaPlayer = true;
-  lockScreenPowerOffMonitorsOnLock = false;
+  # Monitor dimatikan saat sesi terkunci, bukan sebelum lock. Ini yang
+  # mengaktifkan jalur wake di Lock.qml (input di lock screen -> dpms on);
+  # tanpa flag ini layar mati + terkunci tidak bisa dibangunkan sama sekali.
+  lockScreenPowerOffMonitorsOnLock = true;
   lockAtStartup = false;
   enableFprint = true;
   maxFprintTries = 15;

@@ -41,8 +41,13 @@
   my.shell = "dms"; # ganti ke "noctalia" untuk tukar shell
   my.gaming = false;
 
-  # Kernel linux zen
-  boot.kernelPackages = pkgs.linuxPackages_zen;
+  # Kernel linux latest
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # Parameter kernel untuk mencegah freeze/black screen saat resume layar (i915 PSR bug)
+  boot.kernelParams = [
+    "i915.enable_psr=0"
+  ];
 
   # Sensors
   boot.kernelModules = [ "thinkpad_acpi" "coretemp" ];

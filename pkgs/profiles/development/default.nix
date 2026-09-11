@@ -8,6 +8,7 @@
     ../../shell/delta
     ../../dev/lazygit
     ../../dev/nodejs
+    ../../dev/bun
     ../../dev/python3
     ../../dev/android-tools
     ../../dev/scrcpy

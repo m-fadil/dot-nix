@@ -49,8 +49,6 @@
       qt6.qtmultimedia
       kitty
       foot
-      firefox
-      bun
       grim
       slurp
       satty
