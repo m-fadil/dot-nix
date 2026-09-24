@@ -28,9 +28,6 @@
 
       dgop.package = inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      plugins = {
-        dankBatteryAlerts.enable = true;
-      };
     };
   };
 }

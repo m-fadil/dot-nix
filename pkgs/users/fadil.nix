@@ -13,7 +13,7 @@
     ../desktop/noctalia/default.nix
     ../desktop/plasma/default-home.nix
     ../profiles/development
-    ../profiles/gaming
+    # ../profiles/gaming
 
     # GUI Apps (Categorized)
     ../apps/browsers/firefox
@@ -27,7 +27,6 @@
     # ../apps/productivity/bitwarden
     ../apps/productivity/obsidian
     ../apps/productivity/libreoffice
-    ../apps/productivity/okular
 
     # Editors
     # neovim, helix, vscode datang dari ../profiles/development
