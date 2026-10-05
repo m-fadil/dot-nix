@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   # User configuration
@@ -41,4 +41,28 @@
 
   # Sudo dengan password untuk wheel group
   security.sudo.wheelNeedsPassword = true;
+
+  # Foto profil (avatar login/SDDM/Plasma User Settings) via AccountsService.
+  # Gambar disimpan di repo supaya reproducible; disalin ke /var/lib saat
+  # activation karena AccountsService selalu baca dari path itu, tidak bisa
+  # dikonfigurasi lewat opsi module.
+  services.accounts-daemon.enable = true;
+
+  system.activationScripts.fadilAvatar = lib.stringAfter [ "users" ] ''
+    mkdir -p /var/lib/AccountsService/icons /var/lib/AccountsService/users
+    install -m 0644 ${./assets/fadil-avatar.png} /var/lib/AccountsService/icons/fadil
+
+    userIni=/var/lib/AccountsService/users/fadil
+    if [ -f "$userIni" ] && grep -q '^Icon=' "$userIni"; then
+      sed -i 's#^Icon=.*#Icon=/var/lib/AccountsService/icons/fadil#' "$userIni"
+    elif [ -f "$userIni" ]; then
+      sed -i '/^\[User\]/a Icon=/var/lib/AccountsService/icons/fadil' "$userIni"
+    else
+      cat > "$userIni" <<'EOF'
+[User]
+Icon=/var/lib/AccountsService/icons/fadil
+SystemAccount=false
+EOF
+    fi
+  '';
 }

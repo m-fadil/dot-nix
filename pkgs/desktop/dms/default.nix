@@ -4,6 +4,7 @@
   imports = [
     inputs.dms.homeModules.dank-material-shell
     inputs.dms-plugin-registry.homeModules.default
+    ./plugins/quick-capture
   ];
 
   config = lib.mkIf (osConfig.my.shell == "dms") {
@@ -25,9 +26,6 @@
       enableAudioWavelength = true;
       enableCalendarEvents = true;
       enableClipboardPaste = true;
-
-      dgop.package = inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
     };
   };
 }

@@ -24,21 +24,16 @@
     };
 
     # Pinned ke tag rilis, bukan branch: master bergerak tiap hari dan sering breaking.
-    # Bump manual: nix flake lock --override-input dms github:AvengeMedia/DankMaterialShell/v1.5.3
+    # Bump manual: nix flake lock --override-input dms github:AvengeMedia/DankMaterialShell/v1.6.2
     dms = {
-      url = "github:AvengeMedia/DankMaterialShell/v1.5.3";
+      url = "github:AvengeMedia/DankMaterialShell/v1.6.2";
       inputs.nixpkgs.follows = "nix-unstable";
     };
 
-    # Ketiganya WAJIB follows nix-unstable seperti dms — plugin QML yang di-build
+    # Keduanya WAJIB follows nix-unstable seperti dms — plugin QML yang di-build
     # terhadap quickshell versi lain akan crash saat runtime, bukan gagal saat build.
     dms-plugin-registry = {
       url = "github:AvengeMedia/dms-plugin-registry";
-      inputs.nixpkgs.follows = "nix-unstable";
-    };
-
-    dgop = {
-      url = "github:AvengeMedia/dgop";
       inputs.nixpkgs.follows = "nix-unstable";
     };
 

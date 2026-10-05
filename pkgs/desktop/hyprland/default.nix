@@ -49,9 +49,6 @@
       qt6.qtmultimedia
       kitty
       foot
-      grim
-      slurp
-      satty
       jq
       thunar
       imv

@@ -84,3 +84,20 @@ Sebelum `nixos-rebuild switch`, biasakan `nixos-rebuild build --flake .#thinkpad
 lebih dulu. Workflow `.github/workflows/flake.yml` juga meng-eval config setiap
 push, jadi kesalahan nama opsi dan assertion yang gagal ketahuan tanpa harus
 membangun apa pun.
+
+## 🔄 Sinkronisasi `dms/settings.nix` dari GUI
+
+`pkgs/desktop/dms/settings.nix` di-generate dari state live DMS (v1.6.2+ cuma
+menyimpan yang beda dari default). Kalau ada perubahan lewat GUI DMS yang mau
+ikut ter-commit, jalankan (`dms.service` harus aktif):
+
+```bash
+dms ipc call settings dump > /tmp/settings-dump.json \
+  && nix eval --impure --expr 'builtins.fromJSON (builtins.readFile /tmp/settings-dump.json)' \
+     | nix run nixpkgs#nixfmt -- - \
+     > /home/fadil/nixos/pkgs/desktop/dms/settings.nix
+```
+
+Review hasilnya sebelum commit (pastikan tidak ada data mesin-spesifik yang
+tidak seharusnya ikut ter-track), lalu validasi dengan
+`nixos-rebuild build --flake .#thinkpad`.

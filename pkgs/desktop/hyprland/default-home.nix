@@ -59,17 +59,21 @@ in
     # Hyprland related packages
     home.packages = with pkgs; [
       awww
-      networkmanagerapplet
     ]
-    # Bar/launcher/notifikasi/logout hanya kalau tidak ada shell yang ambil alih.
-    # dunst bukan sekadar redundan: paketnya memasang D-Bus activation file untuk
-    # org.freedesktop.Notifications, jadi ia bisa ke-autostart dan berebut nama
-    # bus itu dengan notification daemon milik dms/noctalia.
+    # Bar/launcher/notifikasi/logout/nm-applet hanya kalau tidak ada shell yang
+    # ambil alih. dunst bukan sekadar redundan: paketnya memasang D-Bus
+    # activation file untuk org.freedesktop.Notifications, jadi ia bisa
+    # ke-autostart dan berebut nama bus itu dengan notification daemon milik
+    # dms/noctalia. networkmanagerapplet sama: paketnya bawa
+    # etc/xdg/autostart/nm-applet.desktop yang auto-start via
+    # xdg-desktop-autostart.target, dobel dengan widget network bawaan
+    # dms/noctalia kalau tidak digate di sini.
     ++ lib.optionals (osConfig.my.shell == "none") [
       waybar
       wofi
       dunst
       wlogout
+      networkmanagerapplet
     ];
 
     # Use general cursor

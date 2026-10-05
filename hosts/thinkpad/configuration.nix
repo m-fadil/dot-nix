@@ -24,7 +24,6 @@
 
     # Virtualisation
     ../../pkgs/virt/docker
-    ../../pkgs/virt/waydroid
 
     # Global Package-specific modules (NixOS level)
     ../../pkgs/shell/zellij/nixos.nix
