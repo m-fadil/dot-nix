@@ -13,7 +13,7 @@
     ../desktop/noctalia/default.nix
     ../desktop/plasma/default-home.nix
     ../profiles/development
-    # ../profiles/gaming
+    ../profiles/gaming
 
     # GUI Apps (Categorized)
     ../apps/browsers/firefox
@@ -40,6 +40,7 @@
     ../shell/eza
     ../shell/ripgrep
     ../shell/fd
+    ../shell/file
     ../shell/zellij
     ../shell/nload
     ../shell/wget
@@ -49,6 +50,8 @@
     ../shell/unzip
     ../shell/zip
     ../shell/p7zip
+    ../shell/unrar
+    ../shell/usbutils
     ../shell/lsof
     ../shell/openssl
 

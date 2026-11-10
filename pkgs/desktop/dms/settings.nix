@@ -33,10 +33,10 @@
       attachToScreenEdge = false;
       autoHide = false;
       autoHideDelay = 250;
-      borderColor = "surfaceText";
-      borderEnabled = false;
+      borderColor = "primary";
+      borderEnabled = true;
       borderOpacity = 1;
-      borderThickness = 1;
+      borderThickness = 2;
       bottomGap = 0;
       centerWidgets = [
         "music"
@@ -48,6 +48,7 @@
       gothCornerRadiusOverride = false;
       gothCornerRadiusValue = 12;
       gothCornersEnabled = false;
+      hoverPopouts = false;
       id = "default";
       innerPadding = 4;
       leftWidgets = [
@@ -83,6 +84,20 @@
   barElevationEnabled = false;
   batteryLockTimeout = 900;
   batteryMonitorTimeout = 600;
+  builtInPluginSettings = {
+    dms_clipboard_search = {
+      trigger = "cb";
+    };
+    dms_power = {
+      trigger = "pw";
+    };
+    dms_qr_generator = {
+      trigger = "qrg";
+    };
+    dms_settings_search = {
+      trigger = "?";
+    };
+  };
   clockFormat = "24h";
   configVersion = 18;
   cornerRadius = 12;
@@ -122,6 +137,7 @@
   fadeToLockGracePeriod = 0;
   lockScreenPowerOffMonitorsOnLock = true;
   matugenTemplateNeovim = true;
+  muxType = "zellij";
   runningAppsCurrentWorkspace = false;
   systemMonitorCustomColor = {
     a = 1;

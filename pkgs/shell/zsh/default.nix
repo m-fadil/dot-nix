@@ -44,12 +44,23 @@
     initContent = ''
       # Load powerlevel10k config if it exists
       [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-      
+
       # Bind keys for autosuggestions
       bindkey '^ ' autosuggest-accept
 
       # Load custom profile
       [[ ! -f ~/.profile ]] || source ~/.profile
+
+      # Docker hybrid completion
+      _docker_hybrid() {
+        if [[ "$words[2]" == "cp" ]]; then
+          _default
+        else
+          _docker
+        fi
+      }
+
+      compdef _docker_hybrid docker
     '';
 
     # Aliases

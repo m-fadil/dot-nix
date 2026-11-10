@@ -1,4 +1,4 @@
-{ lib, config, ... }:
+{ lib, config, pkgsUnstable, ... }:
 
 {
   config = lib.mkIf config.my.gaming {
@@ -11,10 +11,8 @@
     #               jadi `gamemoderun` jalan tanpa melakukan apa-apa.
     programs.steam = {
       enable = true;
-
-      # Wrapper yang tahu path library Steam; protontricks lepasan sering tidak
-      # menemukan prefix Proton.
       protontricks.enable = true;
+      protontricks.package = pkgsUnstable.protontricks;
 
       # Dibiarkan default (false) supaya konsisten dengan firewall tertutup di
       # ../../system/networking.nix. Nyalakan hanya kalau memang dipakai —

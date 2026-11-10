@@ -34,10 +34,12 @@
   # Enable Zsh at system level
   programs.zsh.enable = true;
 
+  services.flatpak.enable = true;
+
   my.desktop = "hyprland";
   my.displayManager = "sddm";
   my.shell = "dms"; # ganti ke "noctalia" untuk tukar shell
-  my.gaming = false;
+  my.gaming = true;
 
   # Kernel linux latest
   boot.kernelPackages = pkgs.linuxPackages_latest;

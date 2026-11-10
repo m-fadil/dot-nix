@@ -36,6 +36,11 @@ Konfigurasi NixOS yang modular, dikategorikan secara fungsional untuk maintenanc
 - **Granular**: Setiap aplikasi memiliki folder konfigurasinya sendiri di dalam kategori tersebut.
 - **Skalabilitas**: Menambah paket baru semudah membuat folder di kategori yang tepat dan meng-import-nya di `pkgs/users/fadil.nix`.
 
+Utilitas `usbutils`, `unrar`, dan `file` masing-masing memiliki modul
+`pkgs/shell/<nama>/default.nix`, diimpor oleh `pkgs/users/fadil.nix`, dan
+dipasang melalui Home Manager. Modulnya tidak digabung dengan `android-tools`
+atau daftar paket inti sistem.
+
 ## 🎛️ Knob Utama: opsi `my.*`
 
 Tiga opsi ini dideklarasikan di `pkgs/system/desktop.nix` dan diset per-host di
@@ -49,7 +54,7 @@ menambah/menghapus baris import.
 | `my.desktop` | `hyprland` \| `plasma` \| `gnome` | `plasma` | Compositor/DE |
 | `my.displayManager` | `sddm` \| `gdm` \| `none` | `sddm` | Login screen |
 | `my.shell` | `dms` \| `noctalia` \| `none` | `none` | Bar, launcher, notifikasi |
-| `my.gaming` | `true` \| `false` | `false` | Steam, gamemode, tooling Wine/Proton |
+| `my.gaming` | `true` \| `false` | `false` | Steam, Protontricks unstable, GameMode, konfigurasi MangoHud |
 
 `my.shell` adalah sumbu **terpisah** dari `my.desktop`, karena hyprland hanya
 compositor dan tidak bawa bar/launcher/notifikasi sendiri. Plasma dan GNOME
@@ -63,18 +68,47 @@ Contoh isi `hosts/thinkpad/configuration.nix`:
 my.desktop = "hyprland";
 my.displayManager = "sddm";
 my.shell = "dms";        # ganti ke "noctalia" untuk tukar shell
-my.gaming = false;
+my.gaming = true;
 ```
 
-`my.gaming` menyalakan dua modul sekaligus — `pkgs/profiles/gaming/default.nix`
-(paket & config user) dan `pkgs/profiles/gaming/nixos.nix` (`programs.steam` +
-`programs.gamemode`) — karena Steam di level sistem tanpa tooling Wine/Proton di
-level user, atau sebaliknya, cuma setengah jalan.
+`my.gaming` mengontrol `pkgs/profiles/gaming/nixos.nix` (Steam,
+Protontricks dari `pkgsUnstable` + GameMode) dan `pkgs/profiles/gaming/default.nix` (konfigurasi
+MangoHud tanpa paket native). Keduanya sudah diimpor; profil aktif pada host
+ThinkPad.
+
+Lutris, runner Wine/Proton, dan ekstensi MangoHud dipasang melalui Flatpak,
+bukan paket Nix. Runtime Wine/Proton untuk Lutris tidak dipasang native;
+Protontricks beserta dependency-nya disediakan khusus untuk prefix Steam.
+`file`, `p7zip`, dan `unrar` tetap tersedia lewat modul shell umum. Petunjuk pemasangan dan batas pengelolaannya ada di
+[`pkgs/profiles/gaming/HOWTO.md`](pkgs/profiles/gaming/HOWTO.md).
 
 Yang dipusatkan (jangan diduplikasi di modul DE): display manager dan audio
 stack di `pkgs/system/desktop.nix`, graphics/OpenGL di
 `pkgs/hardware/laptop/default.nix`. `xdg.portal` hampir seluruhnya sudah
 dikerjakan modul upstream masing-masing DE.
+
+## Flatpak
+
+Flatpak diaktifkan di `hosts/thinkpad/configuration.nix` sebagai pelengkap Nix
+untuk aplikasi GUI. Terapkan konfigurasi, lalu logout/login kembali:
+
+```bash
+sudo nixos-rebuild switch --flake .#thinkpad
+```
+
+Daftarkan Flathub sekali untuk pengguna saat ini, tanpa `sudo`:
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub <APP_ID>
+```
+
+Ganti `<APP_ID>` dengan ID aplikasi di Flathub. Aplikasi Flatpak yang dipasang
+manual tidak dikelola oleh `flake.lock` atau rollback generasi NixOS.
+Portal tetap mengikuti konfigurasi desktop yang aktif.
+
+Zen Browser dikelola manual melalui Flathub, bukan melalui konfigurasi Nix.
+Repositori ini tidak menyediakan modul maupun input flake untuk Zen Browser.
 
 ## 🛠️ Tips Maintenance
 
@@ -84,6 +118,13 @@ Sebelum `nixos-rebuild switch`, biasakan `nixos-rebuild build --flake .#thinkpad
 lebih dulu. Workflow `.github/workflows/flake.yml` juga meng-eval config setiap
 push, jadi kesalahan nama opsi dan assertion yang gagal ketahuan tanpa harus
 membangun apa pun.
+
+Skrip aktivasi memakai PATH terbatas. Untuk tool tambahan, gunakan path paket
+absolut seperti `${pkgs.gnused}/bin/sed` pada aktivasi avatar di
+`pkgs/system/users.nix`; memasang tool ke profil pengguna saja tidak cukup.
+
+Wrapper `appimage-run` di `pkgs/system/nixos.nix` menetapkan
+`meta.mainProgram = "appimage-run"` agar `lib.getExe` tidak menebak nama executable.
 
 ## 🔄 Sinkronisasi `dms/settings.nix` dari GUI
 

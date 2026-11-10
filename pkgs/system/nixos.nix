@@ -126,6 +126,7 @@
     binfmt = true;
     package = pkgs.symlinkJoin {
       name = "appimage-run";
+      meta.mainProgram = "appimage-run";
       paths = [
         (pkgs.appimage-run.override {
           extraPkgs = pkgs: with pkgs.gst_all_1; [

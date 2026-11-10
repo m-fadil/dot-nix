@@ -54,9 +54,9 @@
 
     userIni=/var/lib/AccountsService/users/fadil
     if [ -f "$userIni" ] && grep -q '^Icon=' "$userIni"; then
-      sed -i 's#^Icon=.*#Icon=/var/lib/AccountsService/icons/fadil#' "$userIni"
+      ${pkgs.gnused}/bin/sed -i 's#^Icon=.*#Icon=/var/lib/AccountsService/icons/fadil#' "$userIni"
     elif [ -f "$userIni" ]; then
-      sed -i '/^\[User\]/a Icon=/var/lib/AccountsService/icons/fadil' "$userIni"
+      ${pkgs.gnused}/bin/sed -i '/^\[User\]/a Icon=/var/lib/AccountsService/icons/fadil' "$userIni"
     else
       cat > "$userIni" <<'EOF'
 [User]
