@@ -1,0 +1,323 @@
+diff --git a/src/filechooser/filechooser.c b/src/filechooser/filechooser.c
+index e5d4f64..658e44a 100644
+--- a/src/filechooser/filechooser.c
++++ b/src/filechooser/filechooser.c
+@@ -12,6 +12,7 @@
+ #include <sys/stat.h>
+ #include <sys/types.h>
+ #include <sys/wait.h>
++#include <strings.h>
+ #include <unistd.h>
+ 
+ #define PATH_PREFIX "file://"
+@@ -34,6 +35,180 @@ static const char instructions[] =
+     "\n\n---------------------------------------------------\n"
+     "* xdg-desktop-portal-termfilechooser instructions *";
+ 
++// One entry of the SaveFile "filters" option: a label and its glob patterns.
++struct filter {
++    char *label;
++    char **patterns;
++    size_t num_patterns;
++};
++
++static void free_filters(struct filter *filters, size_t num_filters)
++{
++    for (size_t i = 0; i < num_filters; i++) {
++        free(filters[i].label);
++        for (size_t j = 0; j < filters[i].num_patterns; j++) {
++            free(filters[i].patterns[j]);
++        }
++        free(filters[i].patterns);
++    }
++    free(filters);
++}
++
++static int parse_filters(sd_bus_message *msg, struct filter **filters,
++                         size_t *num_filters)
++{
++    int ret;
++
++    ret = sd_bus_message_enter_container(msg, 'v', "a(sa(us))");
++    if (ret < 0) {
++        return ret;
++    }
++
++    ret = sd_bus_message_enter_container(msg, 'a', "(sa(us))");
++    if (ret < 0) {
++        return ret;
++    }
++
++    struct filter *parsed = NULL;
++    size_t num_parsed = 0;
++    while ((ret = sd_bus_message_enter_container(msg, 'r', "sa(us)")) > 0) {
++        const char *label = NULL;
++        ret = sd_bus_message_read(msg, "s", &label);
++        if (ret < 0) {
++            goto fail;
++        }
++
++        struct filter *grown =
++            realloc(parsed, (num_parsed + 1) * sizeof(*parsed));
++        if (grown == NULL) {
++            ret = -ENOMEM;
++            goto fail;
++        }
++        parsed = grown;
++
++        struct filter *filter = &parsed[num_parsed];
++        filter->label = strdup(label);
++        filter->patterns = NULL;
++        filter->num_patterns = 0;
++        if (filter->label == NULL) {
++            ret = -ENOMEM;
++            goto fail;
++        }
++        num_parsed++;
++
++        ret = sd_bus_message_enter_container(msg, 'a', "(us)");
++        if (ret < 0) {
++            goto fail;
++        }
++        while ((ret = sd_bus_message_enter_container(msg, 'r', "us")) > 0) {
++            uint32_t type = 0;
++            const char *pattern = NULL;
++            ret = sd_bus_message_read(msg, "us", &type, &pattern);
++            if (ret < 0) {
++                goto fail;
++            }
++
++            char **grown_patterns =
++                realloc(filter->patterns,
++                        (filter->num_patterns + 1) * sizeof(*filter->patterns));
++            if (grown_patterns == NULL) {
++                ret = -ENOMEM;
++                goto fail;
++            }
++            filter->patterns = grown_patterns;
++            filter->patterns[filter->num_patterns] = strdup(pattern);
++            if (filter->patterns[filter->num_patterns] == NULL) {
++                ret = -ENOMEM;
++                goto fail;
++            }
++            filter->num_patterns++;
++
++            ret = sd_bus_message_exit_container(msg);
++            if (ret < 0) {
++                goto fail;
++            }
++        }
++        if (ret < 0) {
++            goto fail;
++        }
++        ret = sd_bus_message_exit_container(msg);
++        if (ret < 0) {
++            goto fail;
++        }
++        ret = sd_bus_message_exit_container(msg);
++        if (ret < 0) {
++            goto fail;
++        }
++    }
++    if (ret < 0) {
++        goto fail;
++    }
++    ret = sd_bus_message_exit_container(msg);
++    if (ret < 0) {
++        goto fail;
++    }
++    ret = sd_bus_message_exit_container(msg);
++    if (ret < 0) {
++        goto fail;
++    }
++
++    *filters = parsed;
++    *num_filters = num_parsed;
++    return 0;
++
++fail:
++    free_filters(parsed, num_parsed);
++    return ret;
++}
++
++// Whether a filter glob such as "*.docx" names this extension. Only simple
++// patterns are understood; anything else cannot make a result unambiguous.
++static bool filter_pattern_matches(const char *pattern, const char *extension)
++{
++    if (pattern[0] != '*' || pattern[1] != '.') {
++        return false;
++    }
++    const char *ext = pattern + 2;
++    if (*ext == '\0' || strpbrk(ext, "*?[")) {
++        return false;
++    }
++    return strcasecmp(ext, extension) == 0;
++}
++
++// The filter whose patterns name the selected file's extension, when exactly
++// one filter does. The terminal chooser has no type dropdown, so the extension
++// is the only signal; a non-unique match is left unreported.
++static const struct filter *match_filter(const struct filter *filters,
++                                         size_t num_filters,
++                                         const char *chosen_path)
++{
++    const char *base = strrchr(chosen_path, '/');
++    base = base ? base + 1 : chosen_path;
++    const char *dot = strrchr(base, '.');
++    if (dot == NULL || dot[1] == '\0') {
++        return NULL;
++    }
++    const char *extension = dot + 1;
++
++    const struct filter *match = NULL;
++    size_t num_matches = 0;
++    for (size_t i = 0; i < num_filters; i++) {
++        bool found = false;
++        for (size_t j = 0; j < filters[i].num_patterns; j++) {
++            if (filter_pattern_matches(filters[i].patterns[j], extension)) {
++                found = true;
++                break;
++            }
++        }
++        if (found) {
++            match = &filters[i];
++            num_matches++;
++        }
++    }
++
++    return num_matches == 1 ? match : NULL;
++}
++
+ 
+ static const char object_path[] = "/org/freedesktop/portal/desktop";
+ static const char interface_name[] = "org.freedesktop.impl.portal.FileChooser";
+@@ -612,6 +787,8 @@ static int method_save_file(sd_bus_message *msg, void *data,
+     int inner_ret = 0;
+     char *current_name = NULL;
+     char *current_folder = NULL;
++    struct filter *filters = NULL;
++    size_t num_filters = 0;
+     while ((ret = sd_bus_message_enter_container(msg, 'e', "sv")) > 0) {
+         inner_ret = sd_bus_message_read(msg, "s", &key);
+         if (inner_ret < 0) {
+@@ -661,6 +838,17 @@ static int method_save_file(sd_bus_message *msg, void *data,
+             logprint(DEBUG,
+                      "dbus: option replace current_name with current_file: %s",
+                      current_name);
++        } else if (strcmp(key, "filters") == 0) {
++            inner_ret = parse_filters(msg, &filters, &num_filters);
++            if (inner_ret < 0) {
++                logprint(WARN, "dbus: could not read option filters");
++                return inner_ret;
++            }
++            logprint(DEBUG, "dbus: %zu filters", num_filters);
++        } else if (strcmp(key, "current_filter") == 0) {
++            // The terminal chooser has no type dropdown; the extension of the
++            // selected file decides instead.
++            sd_bus_message_skip(msg, "v");
+         } else {
+             logprint(WARN, "dbus: unknown option %s", key);
+             sd_bus_message_skip(msg, "v");
+@@ -769,6 +957,17 @@ static int method_save_file(sd_bus_message *msg, void *data,
+         free(decoded);
+     }
+ 
++    const struct filter *chosen_filter = NULL;
++    if (num_filters > 0) {
++        char *decoded = malloc(1 + strlen(selected_files[0]));
++        if (decoded != NULL) {
++            uri_decode(selected_files[0], strlen(selected_files[0]), decoded);
++            chosen_filter = match_filter(filters, num_filters,
++                                         decoded + strlen(PATH_PREFIX));
++            free(decoded);
++        }
++    }
++
+     if (state->config->modes->save_mode == MODE_LAST_DIR) {
+         set_last_dir(selected_files[num_selected_files - 1]);
+     }
+@@ -819,6 +1018,76 @@ static int method_save_file(sd_bus_message *msg, void *data,
+         goto cleanup;
+     }
+ 
++    if (chosen_filter != NULL) {
++        ret = sd_bus_message_open_container(reply, 'e', "sv");
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_append_basic(reply, 's', "current_filter");
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_open_container(reply, 'v', "(sa(us))");
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_open_container(reply, 'r', "sa(us)");
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_append(reply, "s", chosen_filter->label);
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_open_container(reply, 'a', "(us)");
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        for (size_t i = 0; i < chosen_filter->num_patterns; i++) {
++            ret = sd_bus_message_open_container(reply, 'r', "us");
++            if (ret < 0) {
++                goto cleanup;
++            }
++
++            ret = sd_bus_message_append(reply, "us", 0u,
++                                        chosen_filter->patterns[i]);
++            if (ret < 0) {
++                goto cleanup;
++            }
++
++            ret = sd_bus_message_close_container(reply);
++            if (ret < 0) {
++                goto cleanup;
++            }
++        }
++
++        ret = sd_bus_message_close_container(reply);
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_close_container(reply);
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_close_container(reply);
++        if (ret < 0) {
++            goto cleanup;
++        }
++
++        ret = sd_bus_message_close_container(reply);
++        if (ret < 0) {
++            goto cleanup;
++        }
++    }
++
+     ret = sd_bus_message_close_container(reply);
+     if (ret < 0) {
+         goto cleanup;
+@@ -838,6 +1107,7 @@ cleanup:
+     free(selected_files);
+     free(escaped_path);
+     free(path);
++    free_filters(filters, num_filters);
+ 
+     xdptf_request_destroy(req);
+     return ret;
