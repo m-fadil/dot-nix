@@ -1,8 +1,16 @@
 diff --git a/src/filechooser/filechooser.c b/src/filechooser/filechooser.c
-index e5d4f64..658e44a 100644
+index e5d4f64..2f66806 100644
 --- a/src/filechooser/filechooser.c
 +++ b/src/filechooser/filechooser.c
-@@ -12,6 +12,7 @@
+@@ -5,6 +5,7 @@
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <stdbool.h>
++#include <stdint.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -12,6 +13,7 @@
  #include <sys/stat.h>
  #include <sys/types.h>
  #include <sys/wait.h>
@@ -10,14 +18,21 @@ index e5d4f64..658e44a 100644
  #include <unistd.h>
  
  #define PATH_PREFIX "file://"
-@@ -34,6 +35,180 @@ static const char instructions[] =
+@@ -34,6 +36,190 @@ static const char instructions[] =
      "\n\n---------------------------------------------------\n"
      "* xdg-desktop-portal-termfilechooser instructions *";
  
-+// One entry of the SaveFile "filters" option: a label and its glob patterns.
++// One pattern of a filter: its type (0 for a glob, 1 for a MIME type) and its
++// value.
++struct filter_pattern {
++    uint32_t type;
++    char *pattern;
++};
++
++// One entry of the SaveFile "filters" option: a label and its patterns.
 +struct filter {
 +    char *label;
-+    char **patterns;
++    struct filter_pattern *patterns;
 +    size_t num_patterns;
 +};
 +
@@ -26,7 +41,7 @@ index e5d4f64..658e44a 100644
 +    for (size_t i = 0; i < num_filters; i++) {
 +        free(filters[i].label);
 +        for (size_t j = 0; j < filters[i].num_patterns; j++) {
-+            free(filters[i].patterns[j]);
++            free(filters[i].patterns[j].pattern);
 +        }
 +        free(filters[i].patterns);
 +    }
@@ -87,7 +102,7 @@ index e5d4f64..658e44a 100644
 +                goto fail;
 +            }
 +
-+            char **grown_patterns =
++            struct filter_pattern *grown_patterns =
 +                realloc(filter->patterns,
 +                        (filter->num_patterns + 1) * sizeof(*filter->patterns));
 +            if (grown_patterns == NULL) {
@@ -95,8 +110,9 @@ index e5d4f64..658e44a 100644
 +                goto fail;
 +            }
 +            filter->patterns = grown_patterns;
-+            filter->patterns[filter->num_patterns] = strdup(pattern);
-+            if (filter->patterns[filter->num_patterns] == NULL) {
++            filter->patterns[filter->num_patterns].type = type;
++            filter->patterns[filter->num_patterns].pattern = strdup(pattern);
++            if (filter->patterns[filter->num_patterns].pattern == NULL) {
 +                ret = -ENOMEM;
 +                goto fail;
 +            }
@@ -174,7 +190,9 @@ index e5d4f64..658e44a 100644
 +    for (size_t i = 0; i < num_filters; i++) {
 +        bool found = false;
 +        for (size_t j = 0; j < filters[i].num_patterns; j++) {
-+            if (filter_pattern_matches(filters[i].patterns[j], extension)) {
++            if (filters[i].patterns[j].type == 0 &&
++                filter_pattern_matches(filters[i].patterns[j].pattern,
++                                       extension)) {
 +                found = true;
 +                break;
 +            }
@@ -191,7 +209,7 @@ index e5d4f64..658e44a 100644
  
  static const char object_path[] = "/org/freedesktop/portal/desktop";
  static const char interface_name[] = "org.freedesktop.impl.portal.FileChooser";
-@@ -612,6 +787,8 @@ static int method_save_file(sd_bus_message *msg, void *data,
+@@ -612,10 +798,12 @@ static int method_save_file(sd_bus_message *msg, void *data,
      int inner_ret = 0;
      char *current_name = NULL;
      char *current_folder = NULL;
@@ -200,16 +218,64 @@ index e5d4f64..658e44a 100644
      while ((ret = sd_bus_message_enter_container(msg, 'e', "sv")) > 0) {
          inner_ret = sd_bus_message_read(msg, "s", &key);
          if (inner_ret < 0) {
-@@ -661,6 +838,17 @@ static int method_save_file(sd_bus_message *msg, void *data,
+-            return inner_ret;
++            goto fail_filters;
+         }
+ 
+         logprint(DEBUG, "dbus: option %s", key);
+@@ -627,15 +815,15 @@ static int method_save_file(sd_bus_message *msg, void *data,
+             size_t sz = 0;
+             inner_ret = sd_bus_message_enter_container(msg, 'v', "ay");
+             if (inner_ret < 0) {
+-                return inner_ret;
++                goto fail_filters;
+             }
+             inner_ret = sd_bus_message_read_array(msg, 'y', &p, &sz);
+             if (inner_ret < 0) {
+-                return inner_ret;
++                goto fail_filters;
+             }
+             inner_ret = sd_bus_message_exit_container(msg);
+             if (inner_ret < 0) {
+-                return inner_ret;
++                goto fail_filters;
+             }
+ 
+             current_folder = (char *)p;
+@@ -646,21 +834,38 @@ static int method_save_file(sd_bus_message *msg, void *data,
+             size_t sz = 0;
+             inner_ret = sd_bus_message_enter_container(msg, 'v', "ay");
+             if (inner_ret < 0) {
+-                return inner_ret;
++                goto fail_filters;
+             }
+             inner_ret = sd_bus_message_read_array(msg, 'y', &p, &sz);
+             if (inner_ret < 0) {
+-                return inner_ret;
++                goto fail_filters;
+             }
+             inner_ret = sd_bus_message_exit_container(msg);
+             if (inner_ret < 0) {
+-                return inner_ret;
++                goto fail_filters;
+             }
+ 
+             current_name = (char *)p;
              logprint(DEBUG,
                       "dbus: option replace current_name with current_file: %s",
                       current_name);
 +        } else if (strcmp(key, "filters") == 0) {
-+            inner_ret = parse_filters(msg, &filters, &num_filters);
++            struct filter *parsed_filters = NULL;
++            size_t num_parsed_filters = 0;
++            inner_ret =
++                parse_filters(msg, &parsed_filters, &num_parsed_filters);
 +            if (inner_ret < 0) {
 +                logprint(WARN, "dbus: could not read option filters");
-+                return inner_ret;
++                goto fail_filters;
 +            }
++            free_filters(filters, num_filters);
++            filters = parsed_filters;
++            num_filters = num_parsed_filters;
 +            logprint(DEBUG, "dbus: %zu filters", num_filters);
 +        } else if (strcmp(key, "current_filter") == 0) {
 +            // The terminal chooser has no type dropdown; the extension of the
@@ -218,7 +284,38 @@ index e5d4f64..658e44a 100644
          } else {
              logprint(WARN, "dbus: unknown option %s", key);
              sd_bus_message_skip(msg, "v");
-@@ -769,6 +957,17 @@ static int method_save_file(sd_bus_message *msg, void *data,
+@@ -668,7 +873,7 @@ static int method_save_file(sd_bus_message *msg, void *data,
+ 
+         inner_ret = sd_bus_message_exit_container(msg);
+         if (inner_ret < 0) {
+-            return inner_ret;
++            goto fail_filters;
+         }
+     }
+ 
+@@ -676,7 +881,8 @@ static int method_save_file(sd_bus_message *msg, void *data,
+     struct xdptf_request *req =
+         xdptf_request_create(sd_bus_message_get_bus(msg), handle);
+     if (req == NULL) {
+-        return -ENOMEM;
++        inner_ret = -ENOMEM;
++        goto fail_filters;
+     }
+ 
+     set_current_folder(&state->config->modes->save_mode,
+@@ -716,7 +922,10 @@ static int method_save_file(sd_bus_message *msg, void *data,
+         FILE *temp_file = fopen(path, "w");
+         if (temp_file == NULL) {
+             logprint(ERROR, "filechooser: could not write temporary file");
+-            return -1;
++            xdptf_request_destroy(req);
++            free(path);
++            inner_ret = -1;
++            goto fail_filters;
+         }
+         fputs(instructions, temp_file);
+         fclose(temp_file);
+@@ -769,6 +978,17 @@ static int method_save_file(sd_bus_message *msg, void *data,
          free(decoded);
      }
  
@@ -236,7 +333,7 @@ index e5d4f64..658e44a 100644
      if (state->config->modes->save_mode == MODE_LAST_DIR) {
          set_last_dir(selected_files[num_selected_files - 1]);
      }
-@@ -819,6 +1018,76 @@ static int method_save_file(sd_bus_message *msg, void *data,
+@@ -819,6 +1039,77 @@ static int method_save_file(sd_bus_message *msg, void *data,
          goto cleanup;
      }
  
@@ -277,8 +374,9 @@ index e5d4f64..658e44a 100644
 +                goto cleanup;
 +            }
 +
-+            ret = sd_bus_message_append(reply, "us", 0u,
-+                                        chosen_filter->patterns[i]);
++            ret = sd_bus_message_append(reply, "us",
++                                        chosen_filter->patterns[i].type,
++                                        chosen_filter->patterns[i].pattern);
 +            if (ret < 0) {
 +                goto cleanup;
 +            }
@@ -313,7 +411,7 @@ index e5d4f64..658e44a 100644
      ret = sd_bus_message_close_container(reply);
      if (ret < 0) {
          goto cleanup;
-@@ -838,6 +1107,7 @@ cleanup:
+@@ -838,9 +1129,14 @@ cleanup:
      free(selected_files);
      free(escaped_path);
      free(path);
@@ -321,3 +419,10 @@ index e5d4f64..658e44a 100644
  
      xdptf_request_destroy(req);
      return ret;
++
++fail_filters:
++    free_filters(filters, num_filters);
++    return inner_ret;
+ }
+ 
+ static const sd_bus_vtable filechooser_vtable[] = {
