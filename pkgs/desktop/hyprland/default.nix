@@ -1,4 +1,4 @@
-{ lib, config, inputs, pkgs, ... }:
+{ lib, config, inputs, pkgs, pkgsUnstable, ... }:
 
 {
   imports = [ inputs.silentSDDM.nixosModules.default ];
@@ -36,6 +36,14 @@
       "gtk"
     ];
 
+    # Dialog FileChooser (upload/download) dijalankan lewat terminal:
+    # termfilechooser memanggil kitty + yazi, lalu yazi mengembalikan pilihan
+    # via --chooser-file. Config wrapper-nya di default-home.nix.
+    xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
+    xdg.portal.config.common."org.freedesktop.impl.portal.FileChooser" = [
+      "termfilechooser"
+    ];
+
     # Essential Wayland packages
     environment.systemPackages = with pkgs; [
       wayland
@@ -49,6 +57,9 @@
       qt6.qtmultimedia
       kitty
       foot
+      # 26.9.1: --chooser-file untuk termfilechooser + DnD (kitty >= 0.47.1).
+      # yazi stabil 26.5.6 belum punya DnD.
+      pkgsUnstable.yazi
       jq
       thunar
       imv

@@ -20,6 +20,7 @@
     ../apps/browsers/brave
     ../apps/communication/telegram-desktop
     ../apps/communication/vesktop
+    ../apps/communication/nectarlink
     ../apps/media/vlc
     ../apps/media/obs-studio
     ../apps/media/spicetify
@@ -34,7 +35,6 @@
 
     # Shell & CLI
     ../shell/zsh
-    ../shell/ghostty
     ../shell/fzf
     ../shell/bat
     ../shell/eza

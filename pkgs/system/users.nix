@@ -15,6 +15,7 @@
       # "libvirtd"       # kelola VM qemu/kvm tanpa root
       "dialout"
       "plugdev"
+      "uinput"          # /dev/uinput untuk NectarLink (phone as keyboard/mouse)
     ];
     shell = pkgs.zsh;
 

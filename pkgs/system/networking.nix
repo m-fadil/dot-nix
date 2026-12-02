@@ -12,7 +12,19 @@
   #   clients.default.config.DisableDNS = true;
   # };
 
-  services.tailscale.enable = true;
+  # systemd-resolved menjadi pemilik /etc/resolv.conf (stub 127.0.0.53).
+  # Tailscale memasang DNS per-link di tailscale0 (100.100.100.100 +
+  # ~tail155030.ts.net) selama accept-dns=true. Jangan aktifkan dnsmasq
+  # resolveLocalQueries bersamaan.
+  services.resolved.enable = true;
+
+  services.tailscale = {
+    enable = true;
+    # Nilai accept-dns disimpan di state tailscaled, bukan di konfigurasi.
+    # Deklarasikan di sini agar tidak hilang saat state di-reset. Dengan
+    # systemd-resolved, Tailscale butuh ini untuk memasang split DNS tailnet.
+    extraSetFlags = [ "--accept-dns=true" ];
+  };
 
   # DNS Mask
   # services.dnsmasq = {

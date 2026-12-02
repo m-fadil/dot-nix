@@ -12,6 +12,12 @@ let
   # Path store langsung, bukan lib.getExe: swaylock belum tentu punya
   # meta.mainProgram dan getExe throw kalau tidak ada.
   lockCmd = "${pkgs.swaylock}/bin/swaylock -f -c 1e1e2e";
+
+  # termfilechooser mengganti PATH service portal dengan nilai `env=PATH` di
+  # config. Direktori wrapper paketnya harus tetap ada, kalau tidak
+  # `system("yazi-wrapper.sh ...")` gagal dengan exit 127.
+  termfilechooserWrapperDir =
+    "${pkgs.xdg-desktop-portal-termfilechooser}/share/xdg-desktop-portal-termfilechooser";
 in
 {
   config = lib.mkIf (osConfig.my.desktop == "hyprland") {
@@ -84,5 +90,19 @@ in
       gtk.enable = true;
       x11.enable = true;
     };
+
+    # Backend FileChooser portal: wrapper `yazi-wrapper.sh` milik paket
+    # termfilechooser menjalankan `kitty yazi --chooser-file=...`. `env=PATH`
+    # menggantikan PATH susunan termfilechooser (config dir + DATADIR), jadi
+    # direktori wrapper paket harus ikut dicantumkan; `$PATH` dan `$HOME`
+    # di-expand `wordexp` saat config dibaca.
+    xdg.configFile."xdg-desktop-portal-termfilechooser/config".text = ''
+      [filechooser]
+      cmd=yazi-wrapper.sh
+      default_dir=$HOME
+      env=PATH=${termfilechooserWrapperDir}:$PATH:/run/current-system/sw/bin
+      open_mode=suggested
+      save_mode=suggested
+    '';
   };
 }

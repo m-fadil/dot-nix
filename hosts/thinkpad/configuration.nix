@@ -26,6 +26,7 @@
     ../../pkgs/virt/docker
 
     # Global Package-specific modules (NixOS level)
+    ../../pkgs/apps/communication/nectarlink/nixos.nix
     ../../pkgs/shell/zellij/nixos.nix
     ../../pkgs/dev/git/nixos.nix
     ../../pkgs/profiles/gaming/nixos.nix

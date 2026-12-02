@@ -101,6 +101,8 @@
   clockFormat = "24h";
   configVersion = 18;
   cornerRadius = 12;
+  currentThemeCategory = "dynamic";
+  currentThemeName = "dynamic";
   cursorSettings = {
     dwl = {
       cursorHideTimeout = 0;
@@ -138,6 +140,7 @@
   lockScreenPowerOffMonitorsOnLock = true;
   matugenTemplateNeovim = true;
   muxType = "zellij";
+  networkPreference = "wifi";
   runningAppsCurrentWorkspace = false;
   systemMonitorCustomColor = {
     a = 1;

@@ -47,6 +47,17 @@
       url = "github:noctalia-dev/noctalia/v5.0.0-beta.6";
       inputs.nixpkgs.follows = "nix-unstable";
     };
+
+    # NectarLink (Android <-> PC). Flake upstream cuma menyediakan paket
+    # (buildRustPackage + Qt6), tanpa NixOS module: setup sistemnya ada di
+    # pkgs/apps/communication/nectarlink/nixos.nix.
+    # Pin ke tag rilis, bukan main, karena main bergerak tiap hari.
+    # Bump: nix flake lock --override-input nectarlink github:thtbee/nectarlink/vX.Y.Z
+    # follows nix-unstable supaya Qt6/rustc satu set dengan paket lain.
+    nectarlink = {
+      url = "github:thtbee/nectarlink/v0.1.5";
+      inputs.nixpkgs.follows = "nix-unstable";
+    };
   };
 
   outputs = { self, nixpkgs, nix-unstable, home-manager, ... } @ inputs:
