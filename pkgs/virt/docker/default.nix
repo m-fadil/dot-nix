@@ -13,10 +13,12 @@ in
       "data-root" = "${userHome}/.local/share/docker";
       "log-driver" = "local";
 
-      dns = [
-        "1.1.1.1"
-        "8.8.8.8"
-      ];
+      # Tanpa override `dns`: container mewarisi resolver host
+      # (systemd-resolved + split DNS tailscale0 dari Tailscale).
+      # dns = [
+      #   "1.1.1.1"
+      #   "8.8.8.8"
+      # ];
     };
   };
 }
