@@ -7,6 +7,7 @@
     ../../dev/gh
     ../../shell/delta
     ../../dev/lazygit
+    ../../dev/chezmoi
     ../../dev/nodejs
     ../../dev/bun
     ../../dev/python3
