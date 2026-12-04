@@ -42,6 +42,7 @@
     ../shell/fd
     ../shell/file
     ../shell/zellij
+    ../shell/herdr
     ../shell/nload
     ../shell/wget
     ../shell/curl

@@ -58,6 +58,28 @@
       url = "github:thtbee/nectarlink/v0.1.5";
       inputs.nixpkgs.follows = "nix-unstable";
     };
+
+    # Herdr TUI (terminal workspace manager). Upstream hanya menyediakan paket
+    # `herdr` yang di-build dari source (Rust + libghostty-vt); tidak ada paket
+    # app/core yang perlu didaftarkan.
+    # Pin ke tag rilis; update: nix flake lock --update-input herdr.
+    # follows nix-unstable karena flake upstream sendiri build terhadap
+    # nixos-unstable.
+    herdr = {
+      url = "github:herdrdev/herdr/v0.9.5";
+      inputs.nixpkgs.follows = "nix-unstable";
+      inputs.rust-overlay.follows = "rust-overlay";
+    };
+
+    # Toolchain Rust untuk herdr. Flake herdr mem-pin rust-overlay lama yang
+    # masih memakai stdenv.isLinux/isDarwin (deprecated di nix-unstable).
+    # Pin ke revisi yang sudah memakai stdenv.hostPlatform; bump manual:
+    # nix flake lock --update-input rust-overlay
+    # [ ] TODO: hapus input ini kalau herdr sudah memakai rust-overlay terbaru
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay/5543c39be2dcdd4e126736a764789e7ed7af4f74";
+      inputs.nixpkgs.follows = "nix-unstable";
+    };
   };
 
   outputs = { self, nixpkgs, nix-unstable, home-manager, ... } @ inputs:
