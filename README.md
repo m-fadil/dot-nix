@@ -17,7 +17,7 @@ per-user dikelola Home Manager. Saat ini berisi satu host headless:
 | `pkgs/dev/<paket>/` | tool development |
 | `pkgs/editors/<paket>/` | editor |
 | `pkgs/virt/<engine>/` | container/virtualisasi |
-| `pkgs/system/` | modul lintas host (home, locale, tailscale) |
+| `pkgs/system/` | modul lintas host (home, locale, networkmanager, tailscale) |
 
 Modul paket per-user di `pkgs/{shell,dev,editors}/` diimpor ke
 `pkgs/users/<user>.nix`. Modul sistem di `pkgs/system/` dan `pkgs/virt/`
@@ -81,4 +81,4 @@ ditolak meskipun `sshd` aktif. Detail: [docs/installation.md](docs/installation.
 
 | Host | Fungsi | User |
 |---|---|---|
-| `server` | headless TTY, Podman, Tailscale | `fadil` |
+| `server` | headless TTY, NetworkManager, Podman, Tailscale | `fadil` |

@@ -73,6 +73,26 @@ Atau pilih generasi lama di menu boot (5 generasi terakhir tersimpan).
 
 Debug dari console: `journalctl -u sshd -n 50`.
 
+## Jaringan
+
+| Gejala | Periksa |
+|---|---|
+| Tidak dapat IP | `nmcli device status`; state harus `connected`, bukan `unmanaged` |
+| `unmanaged` | interface tidak cocok dengan profil NM; buat profil atau cek `networking.networkmanager.unmanaged` |
+| Kabel tersambung tapi mati | `nmcli device show <if>`; cek `carrier`, `ip4.address` |
+| Perubahan `nmcli` hilang setelah reboot | profil ad-hoc tersimpan di `/etc/NetworkManager/system-connections`; kalau perlu reproducible, deklarasikan di `ensureProfiles` |
+| Eval error `networking.useDHCP` konflik | jangan set `useDHCP` di host saat NM aktif; modul NM sudah mematikannya |
+| DNS tidak jalan | `resolvectl status`; NM harus memakai `dns=systemd-resolved` |
+| Interface `unmanaged` setelah migrasi ke NM | buat profil NM atau daftar di `networking.networkmanager.unmanaged` |
+| SSH putus saat switch dari dhcpcd ke NM | jalankan rebuild di `tmux`, atau dari mesin lain dengan `--target-host`; reboot mengembalikan generasi lama |
+
+```bash
+systemctl status NetworkManager
+nmcli general status
+nmcli connection show
+journalctl -u NetworkManager -n 50
+```
+
 ## Tailscale
 
 | Gejala | Perbaikan |

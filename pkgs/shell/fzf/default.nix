@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  # Integrasi shell: Ctrl-R dan Ctrl-T.
+  # Ctrl-R pencarian history, Ctrl-T pencarian file.
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;

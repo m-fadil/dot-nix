@@ -1,5 +1,5 @@
-# Placeholder. Ganti dengan hasil `nixos-generate-config --root /mnt`:
-#   cp /mnt/etc/nixos/hardware-configuration.nix hosts/server/
+# Placeholder. Ganti dengan hasil `nixos-generate-config --root /mnt`, lalu
+# salin /mnt/etc/nixos/hardware-configuration.nix ke folder ini.
 { lib, modulesPath, ... }:
 
 {

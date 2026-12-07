@@ -142,6 +142,7 @@ diterima tapi sudah deprecated.
 nixos-version
 hostname
 systemctl --failed
+nmcli device status         # interface dikelola NetworkManager
 ssh fadil@localhost         # pastikan password auth jalan
 sudo tailscale up --accept-dns=true
 tailscale status

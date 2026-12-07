@@ -53,6 +53,71 @@ Port 22 dibuka di `tailscale0` dan di semua interface. Untuk menutup SSH
 publik, hapus `allowedTCPPorts = [ 22 ]` dari host config — akses tailnet tetap
 jalan.
 
+## Jaringan
+
+Server memakai kabel LAN. Interface dikelola **NetworkManager**
+(`pkgs/system/networkmanager.nix`), yang juga memegang DHCP. Modul NM memaksa
+`networking.useDHCP = false`, jadi opsi itu tidak boleh disetel di host —
+definisinya bentrok, bukan saling menimpa.
+
+```bash
+nmcli device status        # interface harus "connected", bukan "unmanaged"
+nmcli connection show
+nmtui                      # TUI untuk mengubah koneksi
+```
+
+DHCP kabel jalan otomatis lewat profil `Wired connection 1` yang dibuat NM saat
+interface muncul. IP statis:
+
+```bash
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method manual \
+  ipv4.addresses 192.168.1.10/24 \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "1.1.1.1 8.8.8.8"
+sudo nmcli connection up "Wired connection 1"
+```
+
+Perubahan lewat `nmcli`/`nmtui` tersimpan di
+`/etc/NetworkManager/system-connections` dan tidak ada di repo. Untuk yang
+reproducible, deklarasikan profil di host config:
+
+```nix
+networking.networkmanager.ensureProfiles.profiles = {
+  wired = {
+    connection = { id = "wired"; type = "ethernet"; interface-name = "enp1s0"; };
+    ipv4 = { method = "manual"; addresses = "192.168.1.10/24"; gateway = "192.168.1.1"; };
+    ipv6 = { method = "auto"; };
+  };
+};
+```
+
+Tanpa adaptor WiFi, `wpa_supplicant.service` tetap ada karena modul NM
+mengaktifkannya, tapi tidak melakukan apa pun. `ModemManager` dimatikan.
+
+`/etc/resolv.conf` dimiliki `systemd-resolved`; NM memakai
+`dns = "systemd-resolved"` (terlihat di `NetworkManager.conf`), dan Tailscale
+memasang split DNS di `tailscale0`. Jangan menyalakan dnsmasq
+`resolveLocalQueries` bersamaan.
+
+### Migrasi dari generasi sebelum NetworkManager
+
+Generasi lama memakai DHCP bawaan NixOS: unit yang berjalan `dhcpcd.service`
+dan `resolvconf.service`, tanpa NM maupun resolved. Pada `nixos-rebuild switch`
+ke generasi baru, `switch-to-configuration` menghentikan `dhcpcd`/`resolvconf`
+lalu menyalakan `NetworkManager`/`systemd-resolved`.
+
+Di mesin yang tersambung kabel, NM langsung meminta lease dan IP kembali dalam
+hitungan detik. Yang perlu diperhatikan:
+
+- Sesi SSH bisa putus saat IP dilepas sesaat. Jalankan rebuild di dalam `tmux`,
+  atau dari mesin lain dengan `--target-host`.
+- Kalau switch gagal, reboot kembali ke generasi lama (5 generasi terakhir
+  tersimpan di menu boot).
+- Setelah switch, pastikan `nmcli device status` menunjukkan `connected`.
+  Kalau interface tertulis `unmanaged`, buat profil NM untuk interface itu.
+- Rollback: `sudo nixos-rebuild switch --rollback`.
+
 ## Container
 
 Podman adalah engine tunggal; `docker` adalah symlink ke binary Podman yang sama.

@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  # Menyediakan alias ls/ll/la/lt.
+  # Alias ls/ll/la/lt.
   programs.eza = {
     enable = true;
     enableZshIntegration = true;

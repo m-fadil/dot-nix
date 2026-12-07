@@ -7,7 +7,7 @@
     autoPrune.dates = "weekly";
   };
 
-  # Grup podman setara root lewat socket.
+  # Anggota grup podman bisa memakai socket sistem (setara root).
   users.users.fadil.extraGroups = [ "podman" ];
 
   environment.systemPackages = with pkgs; [ podman-compose ];

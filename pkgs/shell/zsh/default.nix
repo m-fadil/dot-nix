@@ -18,7 +18,7 @@
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
-    # ls/ll/la/lt datang dari programs.eza.
+    # Editor default: vi dan vim memanggil nvim.
     shellAliases = {
       vi = "nvim";
       vim = "nvim";

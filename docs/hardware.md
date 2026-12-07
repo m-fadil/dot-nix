@@ -125,4 +125,4 @@ Yang **harus** diubah:
 - `system.stateVersion` → rilis saat mesin itu pertama diinstal
 - entri `nixosConfigurations` di `flake.nix`
 
-Yang **boleh** sama: user, paket, Tailscale, Podman, locale.
+Yang **boleh** sama: user, paket, NetworkManager, Tailscale, Podman, locale.

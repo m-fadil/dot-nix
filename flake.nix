@@ -14,7 +14,8 @@
     let
       system = "x86_64-linux";
 
-      # Host = satu folder di ./hosts; `home` default ke pkgs/users/<username>.nix.
+      # Satu host = satu folder di ./hosts. `home` default ke
+      # pkgs/users/<username>.nix.
       mkSystem = { hostname, username, home ? ./pkgs/users/${username}.nix }:
         nixpkgs.lib.nixosSystem {
           inherit system;

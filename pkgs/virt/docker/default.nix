@@ -1,8 +1,8 @@
 { ... }:
 
 {
-  # "Docker" di sini = Podman. Jangan nyalakan virtualisation.docker:
-  # modul podman menolaknya lewat assertion (socket bentrok).
+  # docker hanyalah nama lain untuk podman. Jangan aktifkan
+  # virtualisation.docker: modul podman menolaknya karena socket bentrok.
   virtualisation.podman = {
     dockerCompat = true;
     dockerSocket.enable = true;

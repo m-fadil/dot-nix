@@ -59,9 +59,9 @@ Konvensi yang dipakai repo ini:
 - Paket dengan konfigurasi → gunakan modul Home Manager
   (`programs.<nama>.enable = true;`), misalnya `bat`, `eza`, `fzf`, `direnv`.
 - Kategori: `shell/` (CLI umum), `dev/` (toolchain), `editors/`, `virt/`.
-  Modul sistem (`locale`, `tailscale`, container) masuk `system/` atau `virt/`
-  dan diimpor dari host. Pengecualian: `system/home.nix` diimpor oleh entry user
-  karena menetapkan `home.stateVersion`.
+  Modul sistem (`locale`, `networkmanager`, `tailscale`, container) masuk
+  `system/` atau `virt/` dan diimpor dari host. Pengecualian: `system/home.nix`
+  diimpor oleh entry user karena menetapkan `home.stateVersion`.
 
 ## Menambah host
 

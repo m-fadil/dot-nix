@@ -6,13 +6,15 @@
     ../../pkgs/virt/podman
     ../../pkgs/virt/docker
     ../../pkgs/system/locale.nix
+    ../../pkgs/system/networkmanager.nix
     ../../pkgs/system/tailscale.nix
   ];
 
   networking.hostName = "server";
   system.stateVersion = "26.05";
 
-  # UEFI. Untuk BIOS: boot.loader.grub = { enable = true; device = "/dev/sda"; };
+  # UEFI. Untuk BIOS, matikan systemd-boot dan pakai
+  # boot.loader.grub.device = "/dev/sda".
   boot.loader = {
     systemd-boot.enable = true;
     systemd-boot.configurationLimit = 5;
@@ -20,15 +22,13 @@
     timeout = 3;
   };
 
-  networking.useDHCP = true;
-
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [ 22 ];
   };
 
-  # Password auth aktif karena belum ada key. Akun fadil wajib punya
-  # password (`passwd fadil`), kalau tidak semua login ditolak.
+  # Login memakai password karena belum ada key. Akun fadil tetap harus
+  # punya password (`passwd fadil`); tanpa itu semua login ditolak.
   services.openssh = {
     enable = true;
     settings = {
@@ -41,21 +41,20 @@
   users.users.fadil = {
     isNormalUser = true;
     description = "Fadil";
-    extraGroups = [ "wheel" ];
+    extraGroups = [ "wheel" "networkmanager" ];
     shell = pkgs.zsh;
-    # initialHashedPassword = "..."; # mkpasswd -m yescrypt
+    # initialHashedPassword = "..."; # hash: mkpasswd -m yescrypt
   };
 
   programs.zsh.enable = true;
   security.sudo.wheelNeedsPassword = true;
 
-  # Tidak ada environment.systemPackages: core NixOS sudah cukup, sisanya
-  # per-user lewat Home Manager.
+  # Tanpa environment.systemPackages: paket per-user lewat Home Manager.
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
-    trusted-users = [ "fadil" ]; # akses substituter tanpa sudo
+    trusted-users = [ "fadil" ]; # substituter tanpa sudo
   };
 
   nix.gc = {
