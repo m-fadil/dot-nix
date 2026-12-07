@@ -19,6 +19,7 @@
     ../shell/lsof
     ../shell/openssl
     ../shell/htop
+    ../shell/jq
     ../shell/file
     ../shell/git
     ../shell/delta

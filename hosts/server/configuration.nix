@@ -6,6 +6,7 @@
     ../../pkgs/virt/podman
     ../../pkgs/virt/docker
     ../../pkgs/system/locale.nix
+    ../../pkgs/system/tailscale.nix
   ];
 
   networking.hostName = "server";
