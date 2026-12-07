@@ -1,0 +1,23 @@
+# Build results
+result
+result-*
+
+# Secrets (jika menggunakan sops/agenix)
+secrets/
+*.age
+*.secret
+
+# Editor files
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# hosts/*/hardware-configuration.nix WAJIB ter-track: dengan flake, file yang
+# tidak ter-track tidak dikopi ke store dan `nixos-rebuild --flake` gagal.
