@@ -26,6 +26,7 @@
     ../shell/tmux
     ../shell/zellij
     ../shell/direnv
+    ../shell/brightnessctl
 
     ../dev/gh
     ../dev/lazygit

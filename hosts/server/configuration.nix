@@ -10,8 +10,8 @@
     ../../pkgs/system/tailscale.nix
   ];
 
-  networking.hostName = "server";
-  system.stateVersion = "26.05";
+  networking.hostName = "ideapad";
+  system.stateVersion = "26.11";
 
   # UEFI. Untuk BIOS, matikan systemd-boot dan pakai
   # boot.loader.grub.device = "/dev/sda".
@@ -21,6 +21,8 @@
     efi.canTouchEfiVariables = true;
     timeout = 3;
   };
+
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   networking.firewall = {
     enable = true;
@@ -46,10 +48,16 @@
     # initialHashedPassword = "..."; # hash: mkpasswd -m yescrypt
   };
 
+  programs.nix-ld.enable = true;
   programs.zsh.enable = true;
   security.sudo.wheelNeedsPassword = true;
 
-  # Tanpa environment.systemPackages: paket per-user lewat Home Manager.
+  # Paket unfree (firmware, driver, aplikasi) butuh allowUnfree.
+  nixpkgs.config.allowUnfree = true;
+
+  # Tool admin minimum untuk root dan rescue TTY. Paket harian user tetap
+  # lewat Home Manager.
+  environment.systemPackages = with pkgs; [ vim git wget ];
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
